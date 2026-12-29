@@ -1,0 +1,19 @@
+# Datos y vectores: los crean descargar.py, preparar.py y vectorizar.py
+datos/
+
+# Entorno y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Credenciales: nunca se suben
+.env
+*.env
+
+# Trabajo de la universidad: solo en local
+DOCUMENTACION.md
+memoria/
+evaluacion/eleccion_modelo/
+
+# Sistema
+.DS_Store

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumiller</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #2a1a1a; background: #1c0b10 url(/fondo.svg) right top / cover fixed; }
+  header, main { max-width: 1200px; margin: auto; padding: 0 1rem; }
+  header { min-height: 290px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+  h1 { font: 2.6rem/1.1 Georgia, serif; margin: 0; }
+  header p { margin: .3rem 0 1rem; }
+  h1, header p { text-shadow: 0 1px 6px #000; }
+  h2 { font-size: 1.1rem; margin: 0 0 .7rem; border-bottom: 2px solid #7b1e33; }
+  input, select, button { font: inherit; padding: .45rem; border: 1px solid #8a7470; border-radius: 4px; box-sizing: border-box; background: #fff; color: inherit; }
+  button { cursor: pointer; background: #f3e6dc; }
+  :focus-visible { outline: 3px solid #d9942f; outline-offset: 1px; }
+  #buscar { display: flex; gap: .5rem; max-width: 620px; }
+  #buscar button { background: #7b1e33; border-color: #fff; color: #fff; }
+  #q { flex: 1; min-width: 0; color: #2a1a1a; }
+  main { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1rem; align-items: start; padding-bottom: 2rem; }
+  .panel { background: #fffaf3; border-radius: 6px; padding: 1rem; }
+  summary { font-weight: 600; cursor: pointer; }
+  #filtros label { display: block; font-size: .85rem; margin-top: .6rem; }
+  #filtros input, #filtros select { width: 100%; display: block; }
+  #estado { margin: 0 0 1rem; }
+  #estado:empty { display: none; }
+  #pregunta p { margin-top: 0; }
+  #pregunta button { margin: 0 .3rem .5rem 0; }
+  #listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 2rem; }
+  ol { padding-left: 1.6rem; margin: 0; }
+  li { margin-bottom: .7rem; }
+  small { color: #5f4a48; display: block; }
+  @media (max-width: 900px) {      /* el sumiller queda detrás del título: se oscurece esa parte */
+    header { min-height: 340px; justify-content: flex-end; padding-bottom: 1rem; background: linear-gradient(transparent 45%, #1c0b10e6 70%); }
+    main { grid-template-columns: 180px minmax(0, 1fr); padding-top: 1rem; }
+  }
+  @media (max-width: 560px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sumiller</h1>
+  <p>Dime qué vas a comer y te digo qué beber.</p>
+  <form id="buscar">
+    <input id="q" aria-label="Qué vas a comer" placeholder="Ej.: tinto argentino para un asado" maxlength="200">
+    <button>Buscar</button>
+  </form>
+</header>
+<main>
+  <form id="corregir" class="panel">
+    <!-- lo entendido de la frase: se conserva al cambiar un filtro -->
+    <input type="hidden" name="comida"><input type="hidden" name="nombre">
+    <details id="filtros">
+      <summary>Filtros</summary>
+      <label>Bebida <select name="bebida"><option value="">Vinos y cervezas</option><option value="vino">Solo vinos</option><option value="cerveza">Solo cervezas</option></select></label>
+      <label>Tipo de vino <select name="tipo"><option value="">Todos</option><option>Tinto</option><option>Blanco</option><option>Rosado</option><option>Espumoso</option><option>Dulce</option><option>Generoso</option></select></label>
+      <label>País <select name="pais"><option value="">Todos</option></select></label>
+      <label>Cuerpo <select name="cuerpo"><option value="">Todos</option><option value="Muy ligero|Ligero">Ligero</option><option>Medio</option><option value="Con cuerpo|Con mucho cuerpo">Con cuerpo</option><option value="Con mucho cuerpo">Con mucho cuerpo</option></select></label>
+      <label>Acidez <select name="acidez"><option value="">Todas</option><option value="Baja|Media">Baja o media</option><option>Media</option><option>Alta</option></select></label>
+      <label>Desde el año <input name="desde" type="number" min="1950" max="2029"></label>
+      <label>Hasta el año <input name="hasta" type="number" min="1950" max="2029"></label>
+    </details>
+  </form>
+  <div class="panel">
+    <p id="estado" role="status"></p>
+    <div id="pregunta"></div>
+    <div id="listas"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id), campos = $("corregir").elements;
+let turno = 0, respuesta = {};      // lo que se contestó sobre un plato desconocido: vale hasta la búsqueda siguiente
+
+function crear(etiqueta, texto, padre) {
+  const e = document.createElement(etiqueta);
+  e.textContent = texto;
+  if (padre) padre.append(e);
+  return e;
+}
+
+async function buscar(corregido) {
+  const datos = new URLSearchParams({ q: $("q").value, ...(corregido ? Object.fromEntries(new FormData($("corregir"))) : {}), ...respuesta });
+  const mio = ++turno;
+  $("estado").textContent = "Buscando...";
+  let r;
+  try {
+    r = await (await fetch("/buscar?" + datos)).json();
+  } catch {
+    r = { error: "No se ha podido buscar. Comprueba que el servidor y Elasticsearch están en marcha." };
+  }
+  if (mio !== turno) return;      // ya hay otra búsqueda más reciente
+  $("pregunta").replaceChildren();
+  $("listas").replaceChildren();
+  $("estado").textContent = r.error || "";
+  if (r.error) return;
+  rellenar(r.campos);
+  const { comida, nombre } = r.campos;
+  if (r.pregunta) preguntar(r);
+  else if (comida || nombre) $("estado").textContent = `Resultados para: ${[nombre, comida].filter(Boolean).join(" con ")}`;
+  if (r.relleno && !r.pregunta) $("estado").textContent = `Resultados para: ${comida} de ${r.relleno}`;
+  if (r.ingrediente) $("estado").textContent = `Resultados para «${r.campos.comida}» como ${r.ingrediente}.`;
+  if (r.vinos?.platos_parecidos) $("estado").textContent = `No conozco ese plato. Lo he relacionado con: ${r.vinos.platos_parecidos.join(", ")}.`;
+  lista(r.inicio ? "Los 10 vinos mejor valorados" : "Vinos", r.vinos, vino, r.inicio && "Con pocos votos, la nota pesa menos en el orden.");
+  // las cervezas de BrewDog no traen notas: sin comida no hay con qué ordenarlas
+  const sinOrden = !r.campos.comida && !r.campos.nombre;
+  lista(sinOrden ? "10 cervezas del catálogo" : "Cervezas", r.cervezas, cerveza, [r.campos.pais && "Todas son de BrewDog, de Escocia: el país no se les aplica.", sinOrden && "No tienen notas de usuarios: salen en el orden del catálogo."].filter(Boolean).join(" "));
+  lista("Vinos con un nombre parecido", r.por_nombre, vino);
+}
+
+function rellenar(c) {
+  for (const n of ["comida", "nombre", "bebida", "tipo", "pais"]) campos[n].value = c[n] || "";
+  for (const n of ["cuerpo", "acidez"]) campos[n].value = (c[n] || []).join("|");
+  [campos.desde.value, campos.hasta.value] = c.anios || ["", ""];
+}
+
+function preguntar(r) {
+  crear("p", r.relleno ? `${r.pregunta[0].toUpperCase() + r.pregunta.slice(1)}: ¿de qué?` : `No conozco «${r.pregunta}». ¿Qué lleva sobre todo?`, $("pregunta"));
+  for (const i of r.respuestas) crear("button", i, $("pregunta")).onclick = () => { respuesta = { ingrediente: i }; buscar(true); };
+  crear("button", r.relleno ? "me da igual" : "no lo sé, inténtalo", $("pregunta")).onclick = () => { respuesta = { adivinar: 1 }; buscar(true); };
+}
+
+function lista(titulo, datos, pintar, nota) {
+  if (!datos) return;
+  const s = crear("section", "", $("listas"));
+  crear("h2", titulo, s);
+  if (nota) crear("small", nota, s);
+  if (!datos.lista.length) return crear("p", "No hay resultados. Prueba a quitar algún filtro.", s);
+  const ol = crear("ol", "", s);
+  for (const d of datos.lista) pintar(d, crear("li", "", ol));
+}
+
+function vino(d, li) {
+  crear("strong", d.nombre, li);
+  crear("small", [d.bodega, d.tipo, d.pais, d.anio].filter(Boolean).join(" · "), li);
+  crear("small", `Nota ${d.media.toLocaleString("es")} de 5 (${d.votos.toLocaleString("es")} votos${d.votos < 10 ? ", poco fiable" : ""})`, li);
+  crear("small", "Va con: " + d.platos.join(", "), li);
+}
+
+function cerveza(d, li) {
+  crear("strong", d.nombre, li);
+  crear("small", `${d.abv.toLocaleString("es")} % de alcohol`, li);
+  const p = crear("small", "Va con: " + d.platos.join("; "), li);
+  p.lang = "en";
+}
+
+$("buscar").onsubmit = ev => { ev.preventDefault(); respuesta = {}; buscar(false); };
+$("corregir").onsubmit = ev => ev.preventDefault();
+$("corregir").onchange = () => buscar(true);
+$("filtros").open = innerWidth > 560;      // en el móvil, plegados para no tapar los resultados
+buscar(false);
+fetch("/paises").then(r => r.json()).then(ps => ps.forEach(p => crear("option", p, campos.pais)));
+</script>
+</body>
+</html>

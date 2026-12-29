@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMaxYMin slice">
+  <defs>
+    <pattern id="botellero" width="90" height="90" patternUnits="userSpaceOnUse">
+      <path d="M0 0 90 90M90 0 0 90" stroke="#5a3222" stroke-width="7"/>
+      <g fill="#1d3326" stroke="#0f1d15" stroke-width="3"><circle cx="45" cy="14" r="14"/><circle cx="45" cy="76" r="14"/><circle cx="14" cy="45" r="14"/><circle cx="76" cy="45" r="14"/></g>
+      <g fill="#7b1e33"><circle cx="45" cy="14" r="6"/><circle cx="45" cy="76" r="6"/><circle cx="14" cy="45" r="6"/><circle cx="76" cy="45" r="6"/></g>
+    </pattern>
+    <radialGradient id="luz" gradientUnits="userSpaceOnUse" cx="1290" cy="170" r="900">
+      <stop offset="0" stop-color="#d98b45" stop-opacity=".55"/><stop offset=".35" stop-color="#5b2420" stop-opacity=".6"/><stop offset="1" stop-color="#1c0b10" stop-opacity=".93"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#2a1215"/>
+  <rect width="1600" height="1000" fill="url(#botellero)"/>
+  <rect width="1600" height="1000" fill="url(#luz)"/>
+
+  <!-- cuerpo: camisa, chaleco y delantal -->
+  <path d="M1290 192c-60 6-112 22-128 62l-20 746h296l-20-746c-16-40-68-56-128-62z" fill="#f4efe6"/>
+  <path d="M1240 200l50 130 50-130 34 14 20 786h-208l20-786z" fill="#23202a"/>
+  <path d="M1240 200l50 130-22 24-50-144zM1340 200l-50 130 22 24 50-144z" fill="#3a3444"/>
+  <g fill="#c9a24a"><circle cx="1290" cy="372" r="5"/><circle cx="1290" cy="412" r="5"/></g>
+  <path d="M1194 470h192l12 530h-216z" fill="#6d1a2f"/>
+  <!-- racimo de la solapa -->
+  <g fill="#d9b24f"><circle cx="1346" cy="262" r="5"/><circle cx="1356" cy="262" r="5"/><circle cx="1351" cy="271" r="5"/></g>
+
+  <!-- cabeza -->
+  <path d="M1268 160h44v38l-22 26-22-26z" fill="#c98f68"/>
+  <ellipse cx="1290" cy="118" rx="45" ry="55" fill="#dba47c"/>
+  <g fill="#dba47c"><circle cx="1245" cy="122" r="10"/><circle cx="1335" cy="122" r="10"/></g>
+  <path d="M1243 114c-8-52 22-70 52-68 34 0 50 24 42 68-6-16-10-26-18-32-22 8-44 6-60 2-8 8-12 18-16 30z" fill="#2b1a16"/>
+  <g fill="none" stroke="#2b1a16" stroke-width="4" stroke-linecap="round"><path d="M1262 102q9-6 18-1M1300 101q9-5 18 1"/><path d="M1264 116q7 5 14 0M1302 116q7 5 14 0"/></g>
+  <path d="M1290 116l-5 20h9" fill="none" stroke="#b67a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1290 143c-8-6-20-2-26 5 10 3 20 3 26-1 6 4 16 4 26 1-6-7-18-11-26-5z" fill="#2b1a16"/>
+  <path d="M1279 154q11 7 22 0" fill="none" stroke="#9c4f41" stroke-width="3" stroke-linecap="round"/>
+  <!-- pajarita -->
+  <path d="M1290 206l-34-15v32zM1290 206l34-15v32z" fill="#8c1f3a"/><circle cx="1290" cy="207" r="8" fill="#6d1a2f"/>
+
+  <!-- copa de vino -->
+  <path d="M1088 70c-8 50 6 78 32 78s40-28 32-78z" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>
+  <path d="M1087 100c0 32 12 46 33 46s33-14 33-46q-33 10-66 0z" fill="#9b1b3b"/>
+  <path d="M1120 148v84M1092 234h56" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+  <!-- brazo que alza la copa -->
+  <path d="M1186 246L1112 372L1118 226" fill="none" stroke="#e6dfd2" stroke-width="46" stroke-linejoin="round"/>
+  <path d="M1095 236h46" stroke="#c9a24a" stroke-width="6"/>
+  <path d="M1098 230c-4-26 4-44 22-44s26 18 22 44z" fill="#dba47c"/><path d="M1106 200h28M1105 212h31" stroke="#b67a55" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- brazo con la servilleta y la botella -->
+  <path d="M1394 246L1466 372L1462 300" fill="none" stroke="#e6dfd2" stroke-width="46" stroke-linejoin="round"/>
+  <path d="M1451 70h22v62c0 20 17 24 17 50v140h-56V182c0-26 17-30 17-50z" fill="#1f3b2b"/>
+  <path d="M1451 66h22v40h-22z" fill="#8c1f3a"/>
+  <path d="M1434 196h56v66h-56z" fill="#f1e4c8"/><path d="M1446 214h32M1446 228h32M1452 242h20" stroke="#8c1f3a" stroke-width="4"/>
+  <path d="M1430 274h64c6 0 6 14 0 14h-4c6 0 6 14 0 14h-4c5 0 5 14 0 14h-56z" fill="#dba47c"/>
+  <path d="M1432 336h70l8 150-40-14-44 12z" fill="#fffaf0"/>
+</svg>
